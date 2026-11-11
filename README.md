@@ -15,6 +15,7 @@ The project is built using Java and provides a graphical user interface for inte
 - Custom track rendering in the user interface
 - Simple and user-friendly graphical interface
 - API-based music search and data retrieval
+- 
 
 ## Technologies Used
 
