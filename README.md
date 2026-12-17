@@ -88,7 +88,7 @@ The vinyl spins while a song plays, and the tonearm drops onto the record and cr
 - **Three themes:** Default, Graphite and Grunge, switchable from the Account page. Your choice is remembered.
 - **Turntable player (Grunge):** a vinyl record with the album art as the label, a tonearm that moves with the song, and a collapsible column.
 - **Waveform seek bar:** drag across a waveform to jump around the song.
-- **Crossfade and transition banner:** smooth changes between songs, with a banner showing what is next.
+- - **Crossfade between songs:** one song fades out as the next fades in, so playback flows without a gap. You can adjust it in the playback settings. <!-- CHECK: where the setting lives and whether it can be turned off -->
 - **Clean song titles:** tags like "(Official Video)", "Full Song", "Lyrical", "4K" and "HD" are removed from titles.
 - **Onboarding:** pick the genres and artists you like and the Home page starts with them.
 - **Desktop app:** an Electron installer that bundles the server, so you can run the whole app on a PC with no setup.
@@ -110,6 +110,17 @@ When you play a song:
 2. The app asks for a short-lived signed ticket, valid for 10 minutes and tied to that song.
 3. The app plays the audio from the server using that ticket.
 4. The server keeps the downloaded file in a size-limited cache. When the cache is over its limit, it deletes the oldest files first.
+
+## Crossfade
+
+Songs don't stop and start abruptly. When a track is about to end, or you skip to the next one, HarmonyStream fades the volume out on the current song and fades the next one in, so the music keeps flowing.
+
+<img width="607" height="331" alt="image" src="https://github.com/user-attachments/assets/ab4b729e-02dd-4191-be87-478937973bce" />
+
+- **Adjustable:** the fade length is a setting. <!-- CHECK: range in seconds, the default, and whether "off" is possible, plus the page it's on (Account?) -->
+- **Next song first:** the server starts fetching the next song ahead of time, so it's ready when the fade begins.
+- **Transition banner:** while the songs change, a small banner shows the title of the song that's coming up.
+- **Works in the background:** the fade runs on a timer rather than on screen redraws, so it keeps going when the window is minimised or in another tab.
 
 ## Tech stack
 
