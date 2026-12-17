@@ -14,16 +14,23 @@ A personal music streaming app with a Spotify-style web interface, three visual 
 ### "Windows protected your PC" (SmartScreen)
 
 Click **More info**, then **Run anyway**.
+
 <img width="536" height="500" alt="image" src="https://github.com/user-attachments/assets/b1203e3f-4a45-49a9-a512-bbb8e97eb980" />
 
 ### "Smart App Control blocked an app that may be unsafe"
 
 Smart App Control has no "run anyway" button, so you have to turn it off to install an unsigned app.
 
-1. Open **Windows Security**, go to **App & browser control**, and click **Smart App Control settings**.<img width="1917" height="1021" alt="image" src="https://github.com/user-attachments/assets/f4443c25-cf38-49ad-b199-5e727016aae9" /><img width="1917" height="1022" alt="image" src="https://github.com/user-attachments/assets/53d1edb6-b3f3-487d-82fc-1b3f239b39a2" />
+1. Open **Windows Security**, go to **App & browser control**, and click **Smart App Control settings**.
+
+<img width="1917" height="1021" alt="image" src="https://github.com/user-attachments/assets/f4443c25-cf38-49ad-b199-5e727016aae9" />
+
+<img width="1917" height="1022" alt="image" src="https://github.com/user-attachments/assets/53d1edb6-b3f3-487d-82fc-1b3f239b39a2" />
 
 
-2. Select **Off** and confirm.<img width="1917" height="1018" alt="image" src="https://github.com/user-attachments/assets/56010b36-01fc-45da-84e5-7e335f652b62" />
+2. Select **Off** and confirm.
+
+<img width="1917" height="1018" alt="image" src="https://github.com/user-attachments/assets/56010b36-01fc-45da-84e5-7e335f652b62" />
 
 3. Run the installer again.
 
