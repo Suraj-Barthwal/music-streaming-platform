@@ -34,8 +34,6 @@ Smart App Control has no "run anyway" button, so you have to turn it off to inst
 
 3. Run the installer again.
 
-![Windows Security: Smart App Control settings set to Off](docs/screenshots/smart-app-control-off.png)
-
 Turning Smart App Control off lowers protection for the whole PC. Recent Windows 11 updates let you switch it back on later from the same page, if the option is available on your PC. Only do this on a PC you control, and only for files from this repo's Releases page.
 
 If Windows shows "Part of this app has been blocked" after installing, the same fix applies: turn Smart App Control off and start HarmonyStream again.
