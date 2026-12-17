@@ -12,28 +12,36 @@ A personal music streaming app with a Spotify-style web interface, three visual 
 ## Screenshots
 
 ### Default theme
-![Default theme](docs/screenshots/home-default.png)
+<img width="1917" height="1020" alt="image" src="https://github.com/user-attachments/assets/8cfeb69f-1a79-479b-903d-c8acd4dadbd9" />
+
 Dark and green, with a floating glass player bar.
 
 ### Graphite theme
-![Graphite theme](docs/screenshots/home-graphite.png)
+<img width="1917" height="1018" alt="image" src="https://github.com/user-attachments/assets/9d4875c8-5c0c-47fa-be24-29e2e9cb8837" />
+
 A calmer grey-blue take on the same layout.
 
 ### Grunge theme
-![Grunge theme](docs/screenshots/home-grunge.png)
+<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/b828450b-690e-40db-bf07-3ea34d8491e7" />
+
 Square corners, rough borders and a turntable on the right.
 
 ### The turntable
-![The turntable](docs/screenshots/turntable.png)
+<img width="375" height="967" alt="image" src="https://github.com/user-attachments/assets/255cccc8-b4c2-487a-bbb8-53a78e770b36" />
+
 The vinyl spins while a song plays, and the tonearm drops onto the record and creeps inward as the song progresses.
 
 ### Search, playlists and offline
-![Search](docs/screenshots/search.png)
-![Playlist](docs/screenshots/playlist.png)
-![Offline](docs/screenshots/offline.png)
+<img width="1917" height="1020" alt="image" src="https://github.com/user-attachments/assets/919ddfa5-a0cc-4315-8179-b6a8555e5e77" />
+
+<img width="1917" height="1015" alt="image" src="https://github.com/user-attachments/assets/e24ee9c1-d4de-4068-9c47-5c99cdf821d2" />
+
+<img width="1916" height="1018" alt="image" src="https://github.com/user-attachments/assets/6fd90e53-4f20-4da4-abf8-92cee8cae1c6" />
+
 
 ### Theme picker
-![Theme picker](docs/screenshots/themes.png)
+<img width="1002" height="320" alt="image" src="https://github.com/user-attachments/assets/2c749369-3f9f-4788-9206-1bef01a44de5" />
+
 
 ## Features
 
