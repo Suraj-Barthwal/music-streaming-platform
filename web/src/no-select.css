@@ -1,0 +1,10 @@
+/* No text selection anywhere, except inside text boxes. */
+html, body, body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+img { -webkit-user-drag: none; }

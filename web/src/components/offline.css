@@ -1,0 +1,11 @@
+/* Offline downloads. Selectors are prefixed to beat styles.css, which loads later. */
+.tracklist .track { grid-template-columns: 40px 48px minmax(0, 1fr) auto auto auto auto 48px; }
+.track .dl:not(.on):not(:disabled) { opacity: .55; }
+.track:hover .dl:not(.on):not(:disabled), .track .dl:not(.on):not(:disabled):focus-visible { opacity: 1; }
+.dl-pct { font-size: 11px; font-weight: 800; color: var(--accent); }
+.dl-all { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid #3a3f4a; font-weight: 700; }
+.dl-all:hover:not(:disabled) { border-color: var(--text); }
+.dl-all.on { color: var(--accent); border-color: transparent; opacity: 1; }
+.dl-all:disabled { opacity: .7; }
+.offline-note { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--elev); color: var(--muted); }
+@media (max-width: 900px) { .tracklist .track { grid-template-columns: 36px 44px minmax(0, 1fr) auto auto auto; } }

@@ -1,0 +1,97 @@
+/* Glass island player. Selectors are prefixed so they beat styles.css, which loads after this file. */
+div.shell { grid-template-rows: 1fr; }
+.main .content { padding-bottom: 128px; }
+.shell .toasts { bottom: 116px; }
+
+.shell .player {
+  position: fixed; z-index: 30; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(1080px, calc(100% - 32px)); height: 84px; padding: 0 22px 0 16px; border-radius: 42px; overflow: visible;
+  background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.04) 45%, rgba(46,230,166,.07));
+  -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -10px 24px rgba(0,0,0,.18), 0 18px 48px rgba(0,0,0,.55);
+}
+.shell .player-art { width: 52px; height: 52px; border-radius: 50%; }
+.shell .player .play-btn { background: var(--accent); color: var(--accent-ink); }
+.shell .player .menu-wrap { position: static; }
+.shell .player .menu { top: auto; bottom: calc(100% + 12px); left: 16px; right: auto; width: min(300px, calc(100% - 32px)); background: rgba(36,40,49,.94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+@media (max-width: 900px) {
+  div.shell { grid-template-rows: 1fr 56px; }
+  .main .content { padding-bottom: 190px; }
+  .shell .toasts { bottom: 210px; }
+  .shell .player { bottom: 64px; width: calc(100% - 20px); height: auto; padding: 10px 14px 8px; border-radius: 28px; }
+}
+
+/* Account */
+.acct { position: relative; }
+.acct-btn { display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px; border-radius: 999px; background: var(--elev); font-weight: 700; }
+.acct-btn:hover, .acct-btn[aria-expanded="true"] { background: var(--hover); }
+.acct-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 240px; padding: 8px; display: grid; gap: 2px; border-radius: 12px; background: var(--hover); box-shadow: 0 12px 32px rgba(0,0,0,.55); }
+.acct-id { display: grid; padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--elev); }
+.acct-id span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.acct-menu a, .acct-menu button { text-align: left; padding: 9px 10px; border-radius: 6px; font-weight: 700; }
+.acct-menu a:hover, .acct-menu button:hover { background: var(--elev); }
+.acct-card { display: grid; justify-items: start; gap: 24px; max-width: 460px; padding: 28px; border-radius: 16px; background: var(--elev); }
+.avatar.big { width: 72px; height: 72px; font-size: 30px; }
+.acct-card dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 24px; margin: 0; }
+.acct-card dt { color: var(--muted); }
+.acct-card dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.acct-logout { padding: 10px 20px; border-radius: 999px; border: 1px solid #3a3f4a; font-weight: 700; }
+.acct-logout:hover { border-color: var(--text); }
+
+/* Pop-up: the island only exists while there is a song, and it springs in when one is picked. */
+.shell .player { animation: island-in .55s cubic-bezier(.2, .9, .25, 1.15) both; }
+@keyframes island-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(40px) scale(.86); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+/* With no player, give the space back to the page. */
+div.shell:not(:has(.player)) .main .content { padding-bottom: 32px; }
+div.shell:not(:has(.player)) .toasts { bottom: 24px; }
+@media (max-width: 900px) {
+  div.shell:not(:has(.player)) .main .content { padding-bottom: 80px; }
+  div.shell:not(:has(.player)) .toasts { bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .shell .player { animation: none; } }
+
+/* ===== PLAYER CLEARS SIDEBAR ===== */
+@media (min-width: 901px) {
+  html:not([data-theme="grunge"]) .shell .player { width: clamp(760px, calc(100% - 648px), 1080px); padding: 0 20px 0 14px; gap: 12px; grid-template-columns: minmax(240px, 1.3fr) minmax(280px, 2fr) minmax(110px, .7fr); }
+  html:not([data-theme="grunge"]) .shell .player-now { min-width: 0; gap: 10px; }
+  html:not([data-theme="grunge"]) .shell .player-now > * { flex: none; }
+  html:not([data-theme="grunge"]) .shell .player-now .track-meta { flex: 1 1 0; min-width: 0; display: grid; overflow: hidden; }
+  html:not([data-theme="grunge"]) .shell .player-now .track-meta > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html:not([data-theme="grunge"]) .shell .player-center { min-width: 0; }
+  html:not([data-theme="grunge"]) .shell .player .seek { min-width: 0; }
+  html:not([data-theme="grunge"]) .shell .player .wave-seek { min-width: 0; gap: 1px; overflow: hidden; }
+  html:not([data-theme="grunge"]) .shell .player .wb { min-width: 0; }
+  html:not([data-theme="grunge"]) .shell .player-vol { min-width: 0; }
+  html:not([data-theme="grunge"]) .shell .player-vol input { flex: 1 1 0; width: auto; min-width: 40px; max-width: 110px; }
+}
+/* ===== PLAYER ART DETAILS ===== */
+.shell .player-info { position: relative; flex: none; }
+.shell .player-art-btn { display: block; padding: 0; background: none; border-radius: 50%; line-height: 0; cursor: pointer; transition: box-shadow .15s ease, transform .15s ease; }
+.shell .player-art-btn:hover, .shell .player-art-btn[aria-expanded="true"] { box-shadow: 0 0 0 2px var(--accent); transform: scale(1.04); }
+.shell .player-pop { position: absolute; left: 0; bottom: calc(100% + 18px); width: 280px; padding: 10px; display: grid; gap: 6px; border-radius: 14px; background: rgba(36, 40, 49, .94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 12px 32px rgba(0, 0, 0, .55); z-index: 60; }
+.shell .player-pop-art { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.shell .pop-title { font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; color: var(--text); }
+.shell .pop-artist { color: var(--muted); font-size: 13px; }
+@media (min-width: 901px) {
+  html:not([data-theme="grunge"]) .shell .player { grid-template-columns: auto minmax(320px, 1fr) minmax(120px, 190px); gap: 20px; }
+}
+/* ===== PLAYER CENTRE BALANCE ===== */
+@media (min-width: 901px) {
+  html:not([data-theme="grunge"]) .shell .player { grid-template-columns: minmax(190px, 1fr) minmax(300px, 560px) minmax(190px, 1fr); gap: 20px; }
+  html:not([data-theme="grunge"]) .shell .player-now { justify-self: start; }
+  html:not([data-theme="grunge"]) .shell .player-center { justify-self: stretch; }
+  html:not([data-theme="grunge"]) .shell .player-vol { justify-self: end; width: 100%; max-width: 190px; }
+}
+/* ===== PLAYER LONGER WAVE ===== */
+@media (min-width: 901px) {
+  html:not([data-theme="grunge"]) .shell .player { grid-template-columns: 200px minmax(300px, 1fr) 200px; gap: 16px; }
+  html:not([data-theme="grunge"]) .shell .player-center { width: 100%; justify-self: stretch; }
+  html:not([data-theme="grunge"]) .shell .player .seek { width: 100%; }
+  html:not([data-theme="grunge"]) .shell .player .seek > span { flex: none; min-width: 34px; text-align: center; }
+  html:not([data-theme="grunge"]) .shell .player .wave-seek { flex: 1 1 0; }
+}

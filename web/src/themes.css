@@ -1,0 +1,193 @@
+/* Default theme = the :root colors in styles.css.
+   Grunge theme is inspired by the "Grunge" Astro template by Jess Gaspar (MIT license). */
+
+/* ================= GRUNGE ================= */
+html[data-theme="grunge"] {
+  --bg: #0d0c0b;
+  --panel: #151413;
+  --elev: #1f1d1b;
+  --hover: #2a2725;
+  --text: #f4f1ea;
+  --muted: #a39d92;
+  --accent: #ff5a36;
+  --accent-ink: #0d0c0b;
+  --danger: #e5533d;
+  --radius: 0px;
+}
+html[data-theme="grunge"] body {
+  font-family: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}
+html[data-theme="grunge"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483000;
+  opacity: .1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-theme="grunge"] h1,
+html[data-theme="grunge"] h2,
+html[data-theme="grunge"] .page-title,
+html[data-theme="grunge"] .brand {
+  font-family: "Road Rage", Impact, system-ui, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+html[data-theme="grunge"] .page-title { font-size: 56px; line-height: .95; margin-bottom: 22px; }
+html[data-theme="grunge"] h2 { font-size: 28px; }
+html[data-theme="grunge"] .brand { font-size: 24px; }
+html[data-theme="grunge"] .brand.big { font-size: 30px; }
+html[data-theme="grunge"] .panel,
+html[data-theme="grunge"] .main { border: 1px solid #34312d; }
+html[data-theme="grunge"] .searchbox,
+html[data-theme="grunge"] .qtile,
+html[data-theme="grunge"] .nav a,
+html[data-theme="grunge"] .library li a,
+html[data-theme="grunge"] .library img,
+html[data-theme="grunge"] .cover-ph,
+html[data-theme="grunge"] .card,
+html[data-theme="grunge"] .card-art,
+html[data-theme="grunge"] .card-art img,
+html[data-theme="grunge"] .arrow,
+html[data-theme="grunge"] .avatar,
+html[data-theme="grunge"] .onb-chip,
+html[data-theme="grunge"] .onb-add input,
+html[data-theme="grunge"] .onb-add button,
+html[data-theme="grunge"] .auth-card input,
+html[data-theme="grunge"] .primary,
+html[data-theme="grunge"] .dl-all { border-radius: 0; }
+html[data-theme="grunge"] .searchbox { border: 2px solid #3a3733; }
+html[data-theme="grunge"] .searchbox:focus-within { border-color: var(--text); }
+html[data-theme="grunge"] .nav a { text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
+html[data-theme="grunge"] .nav a.active { background: transparent; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+html[data-theme="grunge"] .qart.liked { background: linear-gradient(135deg, #5a2a1c, var(--accent)); }
+html[data-theme="grunge"] .primary {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--text);
+  font-family: "Road Rage", Impact, system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+html[data-theme="grunge"] .primary:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+html[data-theme="grunge"] .onb-chip { border-width: 2px; border-color: #3a3733; text-transform: uppercase; font-size: 12px; }
+html[data-theme="grunge"] .onb-chip.on { background: var(--accent); color: var(--accent-ink); }
+
+/* Square covers with a vinyl record that slides out to the side on hover and spins. */
+html[data-theme="grunge"] .card { position: relative; }
+html[data-theme="grunge"] .card-art {
+  position: relative;
+  z-index: 1;
+  width: 78%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+html[data-theme="grunge"] .card-art img { width: 100%; height: 100%; object-fit: cover; }
+html[data-theme="grunge"] .card::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 12px;
+  left: 12px;
+  width: calc((100% - 24px) * .78);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: 8% 0;
+  transition: translate .5s ease;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #1a1a1a 0 2.5%, #ece8dd 3% 21%, transparent 21.5%),
+    conic-gradient(from 25deg, transparent 0 18%, rgba(255, 255, 255, .09) 24%, transparent 30% 68%, rgba(255, 255, 255, .09) 74%, transparent 80%),
+    repeating-radial-gradient(circle, #0a0a0a 0 2px, #171717 2px 3px);
+}
+html[data-theme="grunge"] .card:hover::before {
+  translate: 26% 0;
+  animation: vinyl-spin 3.5s linear infinite;
+}
+@keyframes vinyl-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="grunge"] .card:hover::before { animation: none; }
+}
+
+/* ================= GRAPHITE ================= */
+html[data-theme="graphite"] {
+  --bg: #0f1012;
+  --panel: #17181b;
+  --elev: #212226;
+  --hover: #2c2d32;
+  --text: #e8e9eb;
+  --muted: #8b8e95;
+  --accent: #8aa4c4;
+  --accent-ink: #0d1117;
+  --danger: #d9726f;
+  --radius: 12px;
+}
+html[data-theme="graphite"] body {
+  background:
+    radial-gradient(900px 420px at 50% -15%, rgba(255, 255, 255, .045), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+html[data-theme="graphite"] .panel,
+html[data-theme="graphite"] .main { border: 1px solid rgba(255, 255, 255, .05); }
+html[data-theme="graphite"] .nav a.active { background: var(--elev); box-shadow: inset 2px 0 0 var(--accent); }
+html[data-theme="graphite"] .qart.liked { background: linear-gradient(135deg, #3a4656, var(--accent)); }
+/* ================= GRUNGE TURNTABLE LAYOUT ================= */
+@media (min-width: 901px) {
+  html[data-theme="grunge"] .shell { grid-template-columns: 300px minmax(0, 1fr) 300px; grid-template-rows: minmax(0, 1fr); }
+  html[data-theme="grunge"] .shell:has(.deck.collapsed) { grid-template-columns: 300px minmax(0, 1fr) 76px; }
+  html[data-theme="grunge"] .shell .player { display: none !important; }
+  html[data-theme="grunge"] .shell .main .content { padding-bottom: 32px !important; }
+  html[data-theme="grunge"] .toasts { bottom: 24px !important; }
+}
+@media (max-width: 900px) {
+  html[data-theme="grunge"] .deck { display: none; }
+}
+/* ===== GRUNGE ACCOUNT CONTROL ===== */
+html[data-theme="grunge"] .acct-btn { border-radius: 0; border: 2px solid #3a3733; background: transparent; padding: 3px 14px 3px 3px; gap: 10px; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+html[data-theme="grunge"] .acct-btn:hover,
+html[data-theme="grunge"] .acct-btn[aria-expanded="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+html[data-theme="grunge"] .acct-btn .avatar { width: 30px; height: 30px; font-family: "Road Rage", Impact, sans-serif; font-weight: 400; font-size: 18px; }
+html[data-theme="grunge"] .avatar.big { width: 72px; height: 72px; font-size: 34px; }
+
+html[data-theme="grunge"] .acct-menu { border-radius: 0; border: 2px solid #3a3733; background: var(--panel); box-shadow: 6px 6px 0 rgba(0, 0, 0, .6); padding: 6px; }
+html[data-theme="grunge"] .acct-id { border-bottom: 1px solid #3a3733; }
+html[data-theme="grunge"] .acct-menu a,
+html[data-theme="grunge"] .acct-menu button { border-radius: 0; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+html[data-theme="grunge"] .acct-menu a:hover,
+html[data-theme="grunge"] .acct-menu button:hover { background: var(--text); color: var(--bg); }
+
+html[data-theme="grunge"] .acct-card { border-radius: 0; border: 1px solid #34312d; }
+html[data-theme="grunge"] .acct-logout { border-radius: 0; border-width: 2px; border-color: #3a3733; text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+html[data-theme="grunge"] .acct-logout:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+/* ===== GRUNGE PLAYLIST ROW SCROLL ===== */
+html[data-theme="grunge"] .quick { display: grid; grid-template-columns: none; grid-template-rows: auto; grid-auto-flow: column; grid-auto-columns: 260px; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; padding-bottom: 12px; margin-bottom: 28px; }
+html[data-theme="grunge"] .quick > * { scroll-snap-align: start; min-width: 0; }
+/* ===== GRUNGE SONG ART FRAME ===== */
+html[data-theme="grunge"] .card-art { position: relative; overflow: hidden; border: 2px solid #3a3733; box-shadow: 5px 5px 0 rgba(0, 0, 0, .7); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+html[data-theme="grunge"] .card-art img { filter: contrast(1.08) saturate(.82) sepia(.14); transition: filter .2s ease; }
+html[data-theme="grunge"] .card-art::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    linear-gradient(var(--accent), var(--accent)) left 7px top 7px / 16px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left 7px top 7px / 2px 16px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 7px top 7px / 16px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 7px top 7px / 2px 16px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left 7px bottom 7px / 16px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) left 7px bottom 7px / 2px 16px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 7px bottom 7px / 16px 2px no-repeat,
+    linear-gradient(var(--accent), var(--accent)) right 7px bottom 7px / 2px 16px no-repeat,
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .45) 100%);
+  opacity: .75; transition: opacity .15s ease;
+}
+html[data-theme="grunge"] .card:hover .card-art { transform: translate(-2px, -2px); border-color: var(--accent); box-shadow: 7px 7px 0 var(--accent); }
+html[data-theme="grunge"] .card:hover .card-art img { filter: none; }
+html[data-theme="grunge"] .card:hover .card-art::after { opacity: 1; }

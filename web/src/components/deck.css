@@ -1,0 +1,81 @@
+.deck { grid-column: 3; grid-row: 1; position: relative; display: flex; flex-direction: column; gap: 14px; padding: 14px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.deck::-webkit-scrollbar { display: none; }
+.deck-head { display: flex; align-items: center; justify-content: space-between; }
+.deck-label { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.deck-led { width: 8px; height: 8px; border-radius: 50%; background: #3a3733; }
+.deck.playing .deck-led { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* the turntable */
+.deck-stage { position: relative; flex: none; aspect-ratio: 1; overflow: hidden; border: 2px solid #3a3733; background: linear-gradient(145deg, #262422, #151413); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04), inset 0 -30px 50px rgba(0, 0, 0, .35); }
+.deck-platter { position: absolute; left: 6%; top: 11%; width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #3b3835 0 8%, #232120 9% 58%, #43403c 59% 61%, #1a1918 62% 100%); box-shadow: 0 6px 16px rgba(0, 0, 0, .55); }
+.deck-slide { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.55, 0, .25, 1), opacity .5s ease; }
+.deck[data-phase="eject"] .deck-slide { transform: translateX(135%); opacity: 0; }
+.deck[data-phase="load"] .deck-slide { animation: deck-in .8s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes deck-in { from { transform: translateX(-135%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.deck-disc-wrap { position: absolute; left: 6%; top: 11%; width: 78%; aspect-ratio: 1; border-radius: 50%; box-shadow: 0 4px 12px rgba(0, 0, 0, .65); }
+.deck-disc-wrap::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from 25deg, transparent 0 18%, rgba(255, 255, 255, .1) 24%, transparent 30% 68%, rgba(255, 255, 255, .1) 74%, transparent 80%); }
+.deck-disc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 40%, rgba(255, 255, 255, .06) 50%, transparent 60%), repeating-radial-gradient(circle, #0a0a0a 0 2px, #171717 2px 3px); box-shadow: 0 0 0 1px #000; animation: deck-spin 2.4s linear infinite; animation-play-state: paused; }
+.deck.playing .deck-disc { animation-play-state: running; }
+@keyframes deck-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+.deck-label-img { position: absolute; left: 31%; top: 31%; width: 38%; height: 38%; border-radius: 50%; object-fit: cover; border: 3px solid #ece8dd; }
+.deck-hole { position: absolute; left: 48%; top: 48%; width: 4%; height: 4%; border-radius: 50%; background: #0d0c0b; }
+.deck-spindle { position: absolute; left: calc(45% - 4px); top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8d887e); z-index: 2; }
+
+/* tonearm */
+.deck-arm-base { position: absolute; left: calc(88% - 14px); top: calc(8% - 14px); width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a5650, #23211f 70%); box-shadow: 0 2px 6px rgba(0, 0, 0, .6); z-index: 3; }
+.deck-arm { position: absolute; left: calc(88% - 2.5px); top: 8%; width: 5px; height: 58%; background: linear-gradient(90deg, #8d887e, #d9d4c8 50%, #8d887e); transform-origin: top center; rotate: var(--arm, 0deg); transition: rotate .8s cubic-bezier(.4, 0, .2, 1); z-index: 4; box-shadow: 1px 2px 4px rgba(0, 0, 0, .5); }
+.deck[data-phase="load"] .deck-arm { transition-delay: .55s; }
+.deck-arm::before { content: ""; position: absolute; left: -4px; top: -20px; width: 13px; height: 22px; background: #6b665e; border-radius: 3px; }
+.deck-arm::after { content: ""; position: absolute; left: -5px; bottom: -8px; width: 15px; height: 26px; background: linear-gradient(90deg, #2e2c29, #4a4742); border: 1px solid #0d0c0b; }
+.deck-speeds { position: absolute; left: 10px; bottom: 8px; display: flex; gap: 6px; z-index: 2; }
+.deck-speeds b { font-size: 9px; font-weight: 700; padding: 2px 5px; border: 1px solid #3a3733; color: #6f6a62; }
+.deck-speeds b.lit { color: var(--accent); border-color: var(--accent); }
+.deck-model { position: absolute; right: 10px; bottom: 8px; font-family: "Road Rage", Impact, sans-serif; font-size: 11px; letter-spacing: .12em; color: #6f6a62; z-index: 2; }
+
+/* info and controls */
+.deck-title { font-family: "Road Rage", Impact, system-ui, sans-serif; text-transform: uppercase; font-size: 24px; line-height: 1.02; letter-spacing: .02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.deck-artist { color: var(--muted); font-size: 12px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-seek { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); }
+.deck-controls { display: flex; align-items: center; justify-content: space-between; }
+.deck-play { width: 56px; height: 56px; display: grid; place-items: center; border: 2px solid var(--text); font-size: 26px; flex: none; }
+.deck-play:hover:not(:disabled) { background: var(--text); color: var(--bg); }
+.deck-play.small { width: 40px; height: 40px; font-size: 20px; }
+.deck-extras { display: flex; align-items: center; gap: 4px; }
+.deck-vol { flex: 1; min-width: 0; margin-left: 6px; justify-content: flex-start; }
+.deck .player-vol input { width: 100%; min-width: 0; }
+.deck .menu-wrap { position: static; }
+.deck .menu { top: auto; left: 14px; right: 14px; bottom: 58px; width: auto; }
+
+/* collapsed strip */
+.deck.collapsed { align-items: center; padding: 10px 6px; gap: 14px; }
+.deck-mini { position: relative; width: 56px; aspect-ratio: 1; overflow: hidden; }
+.deck-mini .deck-disc-wrap { left: 0; top: 0; width: 100%; }
+/* ===== DECK FIT FIX ===== */
+html[data-theme="grunge"], html[data-theme="grunge"] body { overflow-x: hidden; }
+html[data-theme="grunge"] .shell { width: 100%; max-width: 100vw; box-sizing: border-box; overflow: hidden; }
+.deck { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; overflow-x: hidden; }
+.deck > * { min-width: 0; max-width: 100%; }
+.deck-stage { width: 100%; box-sizing: border-box; }
+.deck-seek { min-width: 0; overflow: hidden; }
+.deck .wave-seek { display: flex; align-items: center; flex: 1 1 0; min-width: 0; width: auto; gap: 1px; overflow: hidden; }
+.deck .wave-seek .wb { flex: 1 1 0; min-width: 0; width: auto; }
+.deck-controls { gap: 2px; min-width: 0; }
+.deck-extras { min-width: 0; }
+/* ===== DECK COLLAPSED STRIP FIX ===== */
+html[data-theme="grunge"] .deck.collapsed { display: flex; flex-direction: column; justify-content: flex-start; align-content: flex-start; align-items: center; gap: 16px; padding: 14px 0; overflow: hidden; }
+html[data-theme="grunge"] .deck.collapsed > * { flex: none; margin: 0; }
+html[data-theme="grunge"] .deck.collapsed .icon-btn { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; font-size: 22px; line-height: 1; }
+html[data-theme="grunge"] .deck.collapsed .deck-mini { width: 52px; height: 52px; aspect-ratio: auto; }
+html[data-theme="grunge"] .deck.collapsed .deck-play.small { width: 40px; height: 40px; }
+html[data-theme="grunge"] .deck.collapsed .deck-slide { position: absolute; inset: 0; }
+html[data-theme="grunge"] .deck.collapsed .deck-disc-wrap { left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+/* ===== DECK MINI DISC ROUND FIX ===== */
+html[data-theme="grunge"] .deck.collapsed .deck-mini { overflow: visible; border-radius: 50%; width: 54px; height: 54px; margin: 4px 0; }
+html[data-theme="grunge"] .deck.collapsed .deck-slide { overflow: visible; border-radius: 50%; }
+html[data-theme="grunge"] .deck.collapsed .deck-disc-wrap { border-radius: 50%; box-shadow: 0 0 0 2px #2a2825, 0 3px 8px rgba(0, 0, 0, .6); }
+html[data-theme="grunge"] .deck.collapsed .deck-disc { border-radius: 50%; }
+html[data-theme="grunge"] .deck.collapsed .deck-label-img { left: 30%; top: 30%; width: 40%; height: 40%; border-width: 2px; }
+/* ===== DECK COLLAPSED CENTRE ===== */
+html[data-theme="grunge"] .deck.collapsed { justify-content: center; align-items: center; }
+html[data-theme="grunge"] .deck.collapsed > .icon-btn:first-child { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); }

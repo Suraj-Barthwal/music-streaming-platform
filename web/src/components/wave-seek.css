@@ -1,0 +1,5 @@
+.wave-seek { flex: 1; display: flex; align-items: center; gap: 2px; height: 30px; cursor: pointer; touch-action: none; user-select: none; border-radius: 6px; }
+.wave-seek.off { cursor: default; opacity: .35; }
+.wb { flex: 1; min-width: 1px; border-radius: 2px; background: #4a4f5a; transition: background .12s; }
+.wb.played { background: var(--accent); }
+.wave-seek:hover:not(.off) .wb:not(.played) { background: #6a707c; }

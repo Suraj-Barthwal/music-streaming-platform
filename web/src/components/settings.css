@@ -1,0 +1,8 @@
+.acct-card.playback { margin-top: 16px; justify-items: stretch; width: 100%; gap: 14px; }
+.playback h2 { margin: 0; font-size: 18px; }
+.playback label { display: flex; justify-content: space-between; font-weight: 700; }
+.playback strong { color: var(--accent); }
+.playback input[type="range"] { width: 100%; accent-color: var(--accent); }
+.playback .hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.playback .toggle { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.playback .toggle input { accent-color: var(--accent); width: 18px; height: 18px; }

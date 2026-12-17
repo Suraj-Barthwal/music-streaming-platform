@@ -1,0 +1,28 @@
+appId: com.harmonystream.app
+productName: HarmonyStream
+artifactName: HarmonyStream-Setup-${version}.${ext}
+compression: maximum
+electronLanguages:
+  - en-US
+directories:
+  output: dist
+  buildResources: build
+files:
+  - main.js
+  - package.json
+afterPack: ./afterPack.js
+win:
+  target: nsis
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+extraResources:
+  - from: stage/server
+    to: server
+  - from: ../web/dist
+    to: web
+  - from: bin
+    to: bin
