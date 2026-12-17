@@ -155,4 +155,4 @@ HarmonyStream is a personal project for learning and personal use. Respect the t
 
 ## License
 
-<!-- CHECK: add a license, for example MIT -->
+MIT. See [LICENSE](LICENSE).
