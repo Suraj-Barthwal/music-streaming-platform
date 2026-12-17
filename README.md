@@ -88,7 +88,7 @@ The vinyl spins while a song plays, and the tonearm drops onto the record and cr
 - **Three themes:** Default, Graphite and Grunge, switchable from the Account page. Your choice is remembered.
 - **Turntable player (Grunge):** a vinyl record with the album art as the label, a tonearm that moves with the song, and a collapsible column.
 - **Waveform seek bar:** drag across a waveform to jump around the song.
-- - **Crossfade between songs:** one song fades out as the next fades in, so playback flows without a gap. You can adjust it in the playback settings. <!-- CHECK: where the setting lives and whether it can be turned off -->
+- **Crossfade between songs:** one song fades out as the next fades in, so playback flows without a gap. You can adjust it in the playback settings. <!-- CHECK: where the setting lives and whether it can be turned off -->
 - **Clean song titles:** tags like "(Official Video)", "Full Song", "Lyrical", "4K" and "HD" are removed from titles.
 - **Onboarding:** pick the genres and artists you like and the Home page starts with them.
 - **Desktop app:** an Electron installer that bundles the server, so you can run the whole app on a PC with no setup.
