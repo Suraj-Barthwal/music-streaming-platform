@@ -1,13 +1,13 @@
 # HarmonyStream
 
-A personal music streaming app with a Spotify-style web interface, three visual themes (one with a spinning vinyl turntable) and a Windows desktop installer.
+A personal music streaming app with a Spotify-style web interface, three visual themes and desktop installers for Windows and Mac.
 
 ![React](https://img.shields.io/badge/React-TypeScript-61dafb?logo=react&logoColor=white)
 ![Fastify](https://img.shields.io/badge/Server-Fastify-000000?logo=fastify&logoColor=white)
 ![Electron](https://img.shields.io/badge/Desktop-Electron-47848f?logo=electron&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Accounts-Supabase-3ecf8e?logo=supabase&logoColor=white)
 
-**[Download the Windows installer](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest)**
+**[Download for Windows](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest)** | **[Download for Mac (Apple Silicon)](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest)**
 
 > **Windows shows a warning when I install it.** The installer isn't code-signed yet, so Windows warns about it. This is expected. Follow the steps below for whichever message you see.
 
@@ -45,6 +45,27 @@ Each release lists the installer's SHA-256 checksum. To compare it with your dow
 ```
 Get-FileHash .\HarmonyStream-Setup-1.0.0.exe -Algorithm SHA256
 ```
+
+## Installing on Mac
+
+The Mac installer is for Apple Silicon Macs (M1 or newer, 2020 and later). Intel Macs are not supported.
+
+The app isn't signed with a paid Apple account, so macOS blocks it the first time you open it. This is expected.
+
+1. Download `HarmonyStream-1.0.0-arm64.dmg` from the [latest release](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest).
+2. Open the .dmg and drag HarmonyStream into Applications.
+3. Open it from Applications. macOS will say it can't be opened.
+4. Go to **System Settings > Privacy & Security**, scroll down, and click **Open Anyway** next to HarmonyStream.
+5. Enter your password. After this it opens normally.
+
+If macOS says the app is "damaged", run this in Terminal, then open the app again:
+
+```
+xattr -cr /Applications/HarmonyStream.app
+```
+
+Only do this for files from this repo's Releases page.
+
 ## Screenshots
 
 ### Default theme
@@ -91,7 +112,7 @@ The vinyl spins while a song plays, and the tonearm drops onto the record and cr
 - **Crossfade between songs:** one song fades out as the next fades in, so playback flows without a gap. You can adjust it in the playback settings. <!-- CHECK: where the setting lives and whether it can be turned off -->
 - **Clean song titles:** tags like "(Official Video)", "Full Song", "Lyrical", "4K" and "HD" are removed from titles.
 - **Onboarding:** pick the genres and artists you like and the Home page starts with them.
-- **Desktop app:** an Electron installer that bundles the server, so you can run the whole app on a PC with no setup.
+- **Desktop app:** an Electron installer for Windows and for Apple Silicon Macs that bundles the server, so you can run the whole app with no setup.
 
 ## How it works
 
@@ -193,6 +214,8 @@ Server settings, set as environment variables:
 ## Troubleshooting
 
 **"Sign in to confirm you're not a bot".** YouTube sometimes blocks yt-dlp. Retrying, restarting the app, or updating yt-dlp usually fixes it. If it keeps happening, you can give yt-dlp a cookies file through `YTDLP_COOKIES`. Keep that file outside the project folder and never commit it, because it contains a login session.
+
+**macOS says the app can't be opened or is damaged.** The app isn't signed with a paid Apple account. Use System Settings > Privacy & Security > Open Anyway. If it says "damaged", run `xattr -cr /Applications/HarmonyStream.app` in Terminal.
 
 **The installer shows a SmartScreen warning.** The installer is not code-signed. Choose More info, then Run anyway.
 
