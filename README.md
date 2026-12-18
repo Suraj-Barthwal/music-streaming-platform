@@ -9,6 +9,8 @@ A personal music streaming app with a Spotify-style web interface, three visual 
 
 **[Download for Windows](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest)** | **[Download for Mac (Apple Silicon)](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest)**
 
+**Jump to:** [Windows SmartScreen warning](#windows-protected-your-pc-smartscreen) | [Windows Smart App Control](#smart-app-control-blocked-an-app-that-may-be-unsafe) | [Install on Mac](#installing-on-mac) | [Verify your download](#check-that-your-download-is-genuine)
+
 > **Windows shows a warning when I install it.** The installer isn't code-signed yet, so Windows warns about it. This is expected. Follow the steps below for whichever message you see.
 
 ### "Windows protected your PC" (SmartScreen)
