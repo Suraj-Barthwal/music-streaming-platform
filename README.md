@@ -7,7 +7,7 @@ A personal music streaming app with a Spotify-style web interface, three visual 
 ![Electron](https://img.shields.io/badge/Desktop-Electron-47848f?logo=electron&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Accounts-Supabase-3ecf8e?logo=supabase&logoColor=white)
 
-**[Download for Windows](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest)** | **[Download for Mac (Apple Silicon)](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest)**
+**[Download for Windows]([https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/download/v3.0.0/HarmonyStream-Setup-1.0.0.exe))** | **[Download for Mac (Apple Silicon)]([https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/download/v3.0.0/HarmonyStream-1.0.0-arm64.dmg))**
 
 **Jump to:** [Windows SmartScreen warning](#windows-protected-your-pc-smartscreen) | [Windows Smart App Control](#smart-app-control-blocked-an-app-that-may-be-unsafe) | [Install on Mac](#installing-on-mac) | [Verify your download](#check-that-your-download-is-genuine)
 
