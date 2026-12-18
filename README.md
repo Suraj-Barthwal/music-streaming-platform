@@ -57,7 +57,9 @@ The app isn't signed with a paid Apple account, so macOS blocks it the first tim
 1. Download `HarmonyStream-1.0.0-arm64.dmg` from the [latest release](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest).
 2. Open the .dmg and drag HarmonyStream into Applications.
 3. Open it from Applications. macOS will say it can't be opened.
+<img width="229" height="246" alt="WhatsApp Image 2026-12-18 at 1 07 42 PM" src="https://github.com/user-attachments/assets/37afc0a4-25c1-4b7a-affe-7621115113a0" />
 4. Go to **System Settings > Privacy & Security**, scroll down, and click **Open Anyway** next to HarmonyStream.
+<img width="627" height="740" alt="WhatsApp Image 2026-12-18 at 1 21 15 PM" src="https://github.com/user-attachments/assets/d2279947-8e08-42e0-96b1-4f6ad62069e2" />
 5. Enter your password. After this it opens normally.
 
 If macOS says the app is "damaged", run this in Terminal, then open the app again:
