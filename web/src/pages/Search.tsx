@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, Track } from "../api";
 import { TrackList } from "../components/TrackList";
+import { lookUp } from "../prefetch";
 
 export function SearchPage() {
   const [params] = useSearchParams();
@@ -18,6 +19,13 @@ export function SearchPage() {
       .catch(() => !cancelled && setState("error"));
     return () => { cancelled = true; };
   }, [q]);
+
+  // Most people play one of the first results, so have those ready.
+  useEffect(() => {
+    if (state !== "done" || !tracks.length) return;
+    const timer = window.setTimeout(() => lookUp(...tracks.slice(0, 2).map((t) => t.videoId)), 400);
+    return () => window.clearTimeout(timer);
+  }, [state, tracks]);
 
   if (!q) return <><h1 className="page-title">Search</h1><p className="empty">Search for songs, artists or albums using the box above.</p></>;
   return (

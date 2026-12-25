@@ -26,3 +26,6 @@ export const Music = (p: P) => base(<><path d="M9 18V5l12-2v13" /><circle cx="6"
 export const Library = (p: P) => base(<path d="M4 4v16M9 4v16M14.5 5.5l4.5 15M14.5 5.5 19 4l1 4" />, p);
 export const Edit = (p: P) => base(<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>, p);
 export const Logo = (p: P) => base(<path d="M5 15V9m4 8V7m4 10V10m4 5v-4m4 3v-2" strokeWidth="2.6" />, p);
+export const Check = (p: P) => base(<path d="m5 12.5 4.5 4.5L19 7.5" strokeWidth="2.6" />, p);
+export const Close = (p: P) => base(<path d="M6 6l12 12M18 6 6 18" />, p);
+export const Chevron = (p: P) => base(<path d="m6 9 6 6 6-6" />, p);

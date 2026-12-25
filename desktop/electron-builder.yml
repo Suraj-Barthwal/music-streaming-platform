@@ -8,7 +8,11 @@ directories:
   output: dist
   buildResources: build
 files:
-  - main.js
+  - main.mjs
+  - connect.mjs
+  - preload.cjs
+  - bar/**
+  - scripts/packages.json
   - package.json
 afterPack: ./afterPack.js
 win:
@@ -24,5 +28,6 @@ extraResources:
     to: server
   - from: ../web/dist
     to: web
-  - from: bin
-    to: bin
+    filter: ['**/*', '!**/*.map']
+  - from: runtime/python
+    to: python

@@ -1,4 +1,5 @@
 import type { PlaylistDetail, PlaylistSummary, Track } from "../api";
+import type { ImportRepo } from "./spotify/importer";
 import { supabase } from "./supabase";
 
 interface TrackRow { video_id: string; title: string; artist: string; duration: number; thumbnail: string }
@@ -9,13 +10,73 @@ const check = (error: { message: string } | null) => {
 };
 const isTrack = (b: unknown): b is Track => !!b && typeof b === "object" && typeof (b as Track).videoId === "string";
 
-async function saveTrack(t: Track) {
-  const { error } = await supabase.from("tracks").upsert(
-    { video_id: t.videoId, title: t.title, artist: t.artist, duration: Math.round(t.duration) || 0, thumbnail: t.thumbnail ?? "" },
-    { onConflict: "video_id", ignoreDuplicates: true },
-  );
+const saveTrack = (t: Track) => saveTracks([t]);
+async function saveTracks(tracks: Track[]) {
+  const rows = [...new Map(tracks.map((t) => [t.videoId, t])).values()].map((t) => ({ video_id: t.videoId, title: t.title.slice(0, 300), artist: t.artist.slice(0, 200), duration: Math.round(t.duration) || 0, thumbnail: t.thumbnail ?? "" }));
+  const { error } = await supabase.from("tracks").upsert(rows, { onConflict: "video_id", ignoreDuplicates: true });
   check(error);
 }
+
+/** Supabase returns at most 1,000 rows at a time, so long lists are read in pages. */
+const PAGE = 1_000;
+async function all<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const out: T[] = [];
+  for (;;) {
+    const { data, error } = await page(out.length, out.length + PAGE - 1);
+    check(error);
+    const rows = (data ?? []) as T[];
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+}
+type WithTrack = { tracks: TrackRow | TrackRow[] | null };
+const tracksOf = (rows: WithTrack[]) => rows.map((r) => one(r.tracks)).filter((t): t is TrackRow => !!t).map(toTrack);
+
+const likedTracks = async () =>
+  tracksOf(await all<WithTrack>((a, b) => supabase.from("likes").select("created_at,tracks(*)").order("created_at", { ascending: false }).order("video_id").range(a, b)));
+const playlistTracks = async (id: number) =>
+  tracksOf(await all<WithTrack>((a, b) => supabase.from("playlist_tracks").select("position,tracks(*)").eq("playlist_id", id).order("position").order("video_id").range(a, b)));
+const touch = async (id: number) => void (await supabase.from("playlists").update({ updated_at: new Date().toISOString() }).eq("id", id));
+
+/** The many-songs-at-once calls that the Spotify import uses. */
+export const importRepo: ImportRepo = {
+  likes: likedTracks,
+  // Ones that are already liked keep their own time.
+  async likeAll(songs) {
+    await saveTracks(songs.map((s) => s.track));
+    const { data } = await supabase.auth.getSession();
+    const user_id = data.session?.user.id;
+    if (!user_id) throw new Error("signed out");
+    check((await supabase.from("likes").upsert(songs.map((s) => ({ user_id, video_id: s.track.videoId, created_at: s.at })), { onConflict: "user_id,video_id", ignoreDuplicates: true })).error);
+  },
+  async unlike(videoId) {
+    check((await supabase.from("likes").delete().eq("video_id", videoId)).error);
+  },
+  async exists(id) {
+    const { data, error } = await supabase.from("playlists").select("id").eq("id", id);
+    check(error);
+    return !!data?.length;
+  },
+  async imported(name, note) {
+    const { data, error } = await supabase.from("playlists").select("id").eq("name", name).eq("description", note).order("id").limit(1);
+    check(error);
+    return data?.[0]?.id ?? null;
+  },
+  async create(name, note) {
+    const { data, error } = await supabase.from("playlists").insert({ name, description: note }).select("id").single();
+    check(error);
+    return data!.id;
+  },
+  tracks: playlistTracks,
+  async addAll(id, songs) {
+    await saveTracks(songs.map((s) => s.track));
+    check((await supabase.from("playlist_tracks").upsert(songs.map((s) => ({ playlist_id: id, video_id: s.track.videoId, position: s.position })), { onConflict: "playlist_id,video_id", ignoreDuplicates: true })).error);
+    await touch(id);
+  },
+  async remove(id, videoId) {
+    check((await supabase.from("playlist_tracks").delete().eq("playlist_id", id).eq("video_id", videoId)).error);
+  },
+};
 
 type Result = { data: unknown } | null;
 
@@ -25,16 +86,18 @@ export async function libraryApi(method: string, path: string, body: unknown): P
 
   if (seg[0] === "playlists") {
     if (seg.length === 1 && method === "GET") {
-      const { data, error } = await supabase
-        .from("playlists")
-        .select("id,name,description,playlist_tracks(position,tracks(thumbnail))")
-        .order("updated_at", { ascending: false });
-      check(error);
-      type Row = { id: number; name: string; description: string; playlist_tracks: { position: number; tracks: { thumbnail: string } | { thumbnail: string }[] | null }[] };
-      const playlists: PlaylistSummary[] = ((data ?? []) as unknown as Row[]).map((r) => {
-        const first = [...r.playlist_tracks].sort((a, b) => a.position - b.position)[0];
-        return { id: r.id, name: r.name, description: r.description, trackCount: r.playlist_tracks.length, cover: one(first?.tracks)?.thumbnail || null };
-      });
+      // Counts and first covers only: a big library would otherwise send every song each time.
+      type Row = { id: number; name: string; description: string; playlist_tracks: { count: number }[]; cover: { tracks: { thumbnail: string } | { thumbnail: string }[] | null }[] };
+      const rows = await all<Row>((a, b) =>
+        supabase
+          .from("playlists")
+          .select("id,name,description,playlist_tracks(count),cover:playlist_tracks(position,tracks(thumbnail))")
+          .order("updated_at", { ascending: false })
+          .order("id", { ascending: false })
+          .order("position", { referencedTable: "cover" })
+          .limit(1, { referencedTable: "cover" })
+          .range(a, b));
+      const playlists: PlaylistSummary[] = rows.map((r) => ({ id: r.id, name: r.name, description: r.description, trackCount: r.playlist_tracks[0]?.count ?? 0, cover: one(r.cover[0]?.tracks)?.thumbnail || null }));
       return { data: { playlists } };
     }
     if (seg.length === 1 && method === "POST") {
@@ -52,19 +115,12 @@ export async function libraryApi(method: string, path: string, body: unknown): P
     if (seg.length === 2 && method === "GET") {
       const { data, error } = await supabase
         .from("playlists")
-        .select("id,name,description,playlist_tracks(position,tracks(*))")
+        .select("id,name,description")
         .eq("id", id)
         .maybeSingle();
       check(error);
       if (!data) throw new Error("Playlist not found");
-      type Row = { position: number; tracks: TrackRow | TrackRow[] | null };
-      const rows = (data.playlist_tracks ?? []) as unknown as Row[];
-      const tracks = rows
-        .sort((a, b) => a.position - b.position)
-        .map((r) => one(r.tracks))
-        .filter((t): t is TrackRow => !!t)
-        .map(toTrack);
-      const detail: PlaylistDetail = { id: data.id, name: data.name, description: data.description, tracks };
+      const detail: PlaylistDetail = { id: data.id, name: data.name, description: data.description, tracks: await playlistTracks(id) };
       return { data: detail };
     }
     if (seg.length === 2 && (method === "PATCH" || method === "PUT")) {
@@ -102,13 +158,7 @@ export async function libraryApi(method: string, path: string, body: unknown): P
 
   if (seg[0] === "library" && seg[1] === "likes") {
     if (seg.length === 2 && method === "GET") {
-      const { data, error } = await supabase.from("likes").select("created_at,tracks(*)").order("created_at", { ascending: false });
-      check(error);
-      const tracks = ((data ?? []) as unknown as { tracks: TrackRow | TrackRow[] | null }[])
-        .map((r) => one(r.tracks))
-        .filter((t): t is TrackRow => !!t)
-        .map(toTrack);
-      return { data: { tracks } };
+      return { data: { tracks: await likedTracks() } };
     }
     if (seg.length === 3 && method === "PUT") {
       if (!isTrack(body)) throw new Error("Invalid track");
@@ -129,11 +179,7 @@ export async function libraryApi(method: string, path: string, body: unknown): P
     if (method === "GET") {
       const { data, error } = await supabase.from("history").select("id,tracks(*)").order("id", { ascending: false }).limit(50);
       check(error);
-      const tracks = ((data ?? []) as unknown as { tracks: TrackRow | TrackRow[] | null }[])
-        .map((r) => one(r.tracks))
-        .filter((t): t is TrackRow => !!t)
-        .map(toTrack);
-      return { data: { tracks } };
+      return { data: { tracks: tracksOf((data ?? []) as unknown as WithTrack[]) } };
     }
     if (method === "POST") {
       if (!isTrack(body)) return { data: undefined };

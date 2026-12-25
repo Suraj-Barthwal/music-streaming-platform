@@ -174,13 +174,6 @@ function getAudioUrl(videoId: string): Promise<string> {
 
 /* ---------- routes (ported from server/src/routes/music.ts) ---------- */
 
-const SHELVES = [
-  { id: "hits", title: "Today's top hits", query: "top new songs this week official audio" },
-  { id: "chill", title: "Chill vibes", query: "chill acoustic songs official audio" },
-  { id: "workout", title: "Workout energy", query: "workout motivation songs official audio" },
-  { id: "throwback", title: "Throwback hits", query: "2000s throwback hits official audio" },
-  { id: "party", title: "Party starters", query: "party dance songs official audio" },
-];
 
 // Search results are full of hour-long mixes and playlists; keep only single songs.
 const MIX = /\b(playlist|mix|hours?|hrs?|compilation|jukebox|non[- ]?stop|full album|top \d+)\b/i;
@@ -253,28 +246,12 @@ async function feed(body: unknown) {
 }
 
 const shelfCache = new Map<string, { exp: number; tracks: TrackDTO[] }>();
-async function browse(artist?: string) {
-  const forYou = async (): Promise<ShelfDTO | null> => {
-    if (!artist) return null;
-    try {
-      return { id: "for-you", title: `More from ${artist}`, tracks: await songs(`${artist} best songs`) };
-    } catch {
-      return null;
-    }
-  };
-  const generic = SHELVES.map(async (s): Promise<ShelfDTO> => {
-    const hit = shelfCache.get(s.id);
-    if (hit && hit.exp > Date.now()) return { id: s.id, title: s.title, tracks: hit.tracks };
-    try {
-      const tracks = await songs(s.query);
-      shelfCache.set(s.id, { exp: Date.now() + 3600_000, tracks });
-      return { id: s.id, title: s.title, tracks };
-    } catch {
-      return { id: s.id, title: s.title, tracks: hit?.tracks ?? [] };
-    }
-  });
-  const shelves = await Promise.all([forYou(), ...generic]);
-  return { shelves: shelves.filter((s): s is ShelfDTO => !!s && s.tracks.length >= 3) };
+async function shelf(q: string) {
+  const hit = shelfCache.get(q);
+  if (hit && hit.exp > Date.now()) return { tracks: hit.tracks };
+  const tracks = await songs(q);
+  shelfCache.set(q, { exp: Date.now() + 3600_000, tracks });
+  return { tracks };
 }
 
 const warming = new Set<string>();
@@ -292,13 +269,15 @@ export async function localEngine(method: string, path: string, body: unknown): 
   }
   if (method === "GET" && seg[0] === "radio" && seg[1]) return { data: await radio(seg[1]) };
   if (method === "POST" && seg[0] === "feed") return { data: await feed(body) };
-  if (method === "GET" && seg[0] === "browse") return { data: await browse(u.searchParams.get("artist")?.trim().slice(0, 100) || undefined) };
+  if (method === "GET" && seg[0] === "shelf") return { data: await shelf((u.searchParams.get("q") ?? "").trim().slice(0, 200)) };
+  if (method === "GET" && seg[0] === "match") return { data: { tracks: await search((u.searchParams.get("q") ?? "").trim().slice(0, 200), 12) } };
+  if (method === "POST" && seg[0] === "stream" && seg[1] === "prefetch") return { data: { ok: true } };
   if (method === "POST" && seg[0] === "stream" && seg[1] && seg[2] === "ticket") {
     return { data: { url: await getAudioUrl(seg[1]) } }; // a local address the <audio> element can play
   }
   // Prefetch: the player asks for the next song while the current one plays. One at a time.
-  if (method === "POST" && seg[0] === "stream" && seg[1] && seg[2] === "warm") {
-    const id = seg[1];
+  if (method === "POST" && seg[0] === "stream" && seg[1] && seg[2] === "buffered") {
+    const id = (body as { next?: string[] })?.next?.[0] ?? "";
     if (!VIDEO_ID.test(id) || warming.has(id) || warming.size >= 1) return { data: { warming: false } };
     warming.add(id);
     getAudioUrl(id)

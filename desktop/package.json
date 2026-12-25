@@ -1,19 +1,23 @@
 {
   "name": "desktop",
-  "version": "1.0.0",
-  "description": "",
-  "main": "main.js",
+  "version": "2.0.0",
+  "description": "HarmonyStream for Windows",
+  "main": "main.mjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "electron ."
+    "prepare:app": "node scripts/build.mjs",
+    "start": "electron .",
+    "dist": "node scripts/build.mjs --installer"
   },
   "keywords": [],
-  "author": "",
+  "author": "HarmonyStream",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
     "@electron/rebuild": "^4.2.1",
     "electron": "^45.6.1",
-    "electron-builder": "^26.18.0"
-  }
+    "electron-builder": "^26.18.0",
+    "fflate": "^0.8.4",
+    "playwright-core": "^1.66.1"
+  },
+  "private": true
 }

@@ -36,8 +36,9 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown; raw?: boolean } = {}): Promise<T> {
   const method = init.method ?? "GET";
+  const tidy = init.raw ? <D,>(d: D) => d : cleanTracks;
 
   // Playlists, likes and history live in Supabase.
   const local = await libraryApi(method, path, init.body);
@@ -46,10 +47,10 @@ export async function api<T = unknown>(path: string, init: { method?: string; bo
   // Standalone Android build: the music engine runs on the phone itself.
   if (USE_LOCAL_ENGINE) {
     const r = await localEngine(method, path, init.body);
-    if (r) return cleanTracks(r.data) as T;
+    if (r) return tidy(r.data) as T;
   }
 
-  // Everything else (search, browse, streaming) goes to the music server.
+  // Everything else (search, shelves, streaming) goes to the music server.
   const res = await fetch(`${BASE}/api${path}`, {
     method,
     headers: init.body !== undefined ? { "content-type": "application/json" } : {},
@@ -60,7 +61,7 @@ export async function api<T = unknown>(path: string, init: { method?: string; bo
     throw new ApiError(res.status, data.error ?? `Request failed (${res.status})`);
   }
   if (res.status === 204) return undefined as T;
-  return cleanTracks(await res.json()) as T;
+  return tidy(await res.json()) as T;
 }
 
 export const fmtTime = (s: number) => {

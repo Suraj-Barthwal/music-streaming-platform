@@ -1,0 +1,10 @@
+<resources>
+    <color name="bg">#0B0C0E</color>
+    <color name="accent">#2EE6A6</color>
+    <style name="Theme.HarmonyStream" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

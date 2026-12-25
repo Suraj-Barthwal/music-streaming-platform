@@ -36,3 +36,11 @@ _backup_old/
 # IDE and leftover files
 .idea/
 *.bak*
+
+desktop/runtime/
+desktop/runtime.tmp/
+
+# Android: its source has a package called data
+!mobile/app/src/**/data/
+.kotlin/
+.gradle/

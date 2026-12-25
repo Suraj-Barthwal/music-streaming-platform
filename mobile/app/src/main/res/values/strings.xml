@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">HarmonyStream</string>
+    <string name="import_label">Import to HarmonyStream</string>
+</resources>

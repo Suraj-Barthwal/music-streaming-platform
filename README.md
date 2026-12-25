@@ -1,15 +1,33 @@
 # HarmonyStream
 
-A personal music streaming app with a Spotify-style web interface, three visual themes and desktop installers for Windows and Mac.
+A personal music streaming app with a Spotify-style interface, for Windows, Android and Mac. Your playlists, likes and interests follow your account.
 
 ![React](https://img.shields.io/badge/React-TypeScript-61dafb?logo=react&logoColor=white)
 ![Fastify](https://img.shields.io/badge/Server-Fastify-000000?logo=fastify&logoColor=white)
 ![Electron](https://img.shields.io/badge/Desktop-Electron-47848f?logo=electron&logoColor=white)
+![Android](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-3ddc84?logo=android&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Accounts-Supabase-3ecf8e?logo=supabase&logoColor=white)
 
-**[Download for Windows](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/download/v3.0.0/HarmonyStream-Setup-1.0.0.exe)** | **[Download for Mac (Apple Silicon)](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/download/v3.0.0/HarmonyStream-1.0.0-arm64.dmg)**
+**[Download for Windows](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/download/v4.0.0/HarmonyStream-Setup-2.0.0.exe)** | **[Download for Android](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/download/v4.0.0/HarmonyStream-Android-1.3.0.apk)** | **[Download for Mac (Apple Silicon)](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/download/v4.0.0/HarmonyStream-1.0.0-arm64.dmg)**
 
-**Jump to:** [Windows SmartScreen warning](#windows-protected-your-pc-smartscreen) | [Windows Smart App Control](#smart-app-control-blocked-an-app-that-may-be-unsafe) | [Install on Mac](#installing-on-mac) | [Verify your download](#check-that-your-download-is-genuine)
+| Platform | App version | Needs |
+|---|---|---|
+| Windows | 2.0.0, new in v4 | 64-bit Windows |
+| Android | 1.3.0, new in v4 | Android 8 or newer, 64-bit processor |
+| Mac | 1.0.0, unchanged from v3 | Apple Silicon (M1 or newer) |
+
+## What's new in v4
+
+- **A native Android app.** It finds and streams songs on the phone itself, with no server.
+- **Faster songs on Windows.** In our tests, a new song started in about 1 to 2 seconds, down from 13 to 20 in v3.
+- **Interests.** Pick languages, genres, artists and moods, get related suggestions, and Home follows your taste.
+- **Move from Spotify.** Bring your playlists and Liked Songs with you.
+- **One account.** Playlists, likes, history and interests are shared between Windows and Android.
+- **Music engine updates.** yt-dlp updates itself, checks each download, and goes back if a new version doesn't work.
+
+The Mac app is the same one as in v3, so it doesn't have these changes yet.
+
+**Jump to:** [Windows SmartScreen warning](#windows-protected-your-pc-smartscreen) | [Windows Smart App Control](#smart-app-control-blocked-an-app-that-may-be-unsafe) | [Install on Android](#installing-on-android) | [Install on Mac](#installing-on-mac) | [Verify your download](#check-that-your-download-is-genuine)
 
 > **Windows shows a warning when I install it.** The installer isn't code-signed yet, so Windows warns about it. This is expected. Follow the steps below for whichever message you see.
 
@@ -42,13 +60,23 @@ If Windows shows "Part of this app has been blocked" after installing, the same 
 
 ### Check that your download is genuine
 
-Each release lists the installer's SHA-256 checksum. To compare it with your download, run this in PowerShell in the folder with the installer:
+Each release lists the SHA-256 checksum of every file. To compare it with your download, run this in PowerShell in the folder with the installer:
 
 ```
-Get-FileHash .\HarmonyStream-Setup-1.0.0.exe -Algorithm SHA256
+Get-FileHash .\HarmonyStream-Setup-2.0.0.exe -Algorithm SHA256
 ```
+
+## Installing on Android
+
+1. Download `HarmonyStream-Android-1.3.0.apk` from the [latest release](https://github.com/Suraj-Barthwal/music-streaming-platform/releases/latest) on your phone.
+2. Open the file. Android asks you to allow installs from your browser or file manager: allow it for that app.
+3. Tap **Install**. If Play Protect warns that it doesn't know the app, choose to install anyway. The app isn't on the Play Store.
+
+Only do this for files from this repo's Releases page.
 
 ## Installing on Mac
+
+The Mac app in v4 is the v3 build, version 1.0.0, without the new v4 features.
 
 The Mac installer is for Apple Silicon Macs (M1 or newer, 2020 and later). Intel Macs are not supported.
 
@@ -77,6 +105,8 @@ xattr -cr /Applications/HarmonyStream.app
 Only do this for files from this repo's Releases page.
 
 ## Screenshots
+
+These show the desktop app.
 
 ### Default theme
 <img width="1917" height="1020" alt="image" src="https://github.com/user-attachments/assets/8cfeb69f-1a79-479b-903d-c8acd4dadbd9" />
@@ -112,17 +142,19 @@ The vinyl spins while a song plays, and the tonearm drops onto the record and cr
 
 ## Features
 
-- **Search and play:** find songs and artists and start playing within seconds. The server starts fetching a song as soon as you pick it.
+- **Search and play:** find songs and artists and start playing within seconds. A new song usually starts within 2 seconds on Windows and 3 on Android.
 - **Home page:** a time-based greeting, quick tiles, "Jump back in" from your history and "Made for you" built from your likes and listening.
 - **Playlists and likes:** create playlists, add songs from any list, and keep a Liked Songs collection. Playlist covers come from the first song.
 - **Offline downloads:** save songs to the device and play them without a connection.
-- **Three themes:** Default, Graphite and Grunge, switchable from the Account page. Your choice is remembered.
+- **Three themes (desktop):** Default, Graphite and Grunge, switchable from the Account page. Your choice is remembered.
 - **Turntable player (Grunge):** a vinyl record with the album art as the label, a tonearm that moves with the song, and a collapsible column.
 - **Waveform seek bar:** drag across a waveform to jump around the song.
-- **Crossfade between songs:** one song fades out as the next fades in, so playback flows without a gap. You can adjust it in the playback settings. <!-- CHECK: where the setting lives and whether it can be turned off -->
+- **Crossfade between songs:** one song fades out as the next fades in, so playback flows without a gap. Set it under Account > Playback. It is off by default.
 - **Clean song titles:** tags like "(Official Video)", "Full Song", "Lyrical", "4K" and "HD" are removed from titles.
-- **Onboarding:** pick the genres and artists you like and the Home page starts with them.
-- **Desktop app:** an Electron installer for Windows and for Apple Silicon Macs that bundles the server, so you can run the whole app with no setup.
+- **Interests:** pick what you like during setup, or later in Account. Related choices appear as you pick, and Home shows rows for them.
+- **Move from Spotify (Windows and Android):** import playlists and Liked Songs. See [below](#move-from-spotify).
+- **Desktop app:** an Electron app for Windows and Apple Silicon Macs that brings everything it needs, so there is no setup.
+- **Android app:** a native Kotlin app with background playback, downloads, crossfade and the same account.
 
 ## How it works
 
@@ -130,26 +162,42 @@ The vinyl spins while a song plays, and the tonearm drops onto the record and cr
 flowchart LR
   A[Web app: React] -->|accounts, playlists, likes, history| S[(Supabase)]
   A -->|search, browse, stream| B[Server: Fastify]
-  B -->|search and audio| Y[yt-dlp]
+  B -->|search and song addresses| Y[yt-dlp, always loaded]
+  B -->|audio, piece by piece| A
   B --> C[(Local audio cache)]
-  C -->|audio| A
+  M[Android app: Kotlin] -->|same account| S
+  M -->|on the phone| P[yt-dlp in the app]
 ```
 
-When you play a song:
+When you play a song on the desktop:
 
-1. The app asks the server to warm up the song, which starts the download early.
-2. The app asks for a short-lived signed ticket, valid for 10 minutes and tied to that song.
-3. The app plays the audio from the server using that ticket.
-4. The server keeps the downloaded file in a size-limited cache. When the cache is over its limit, it deletes the oldest files first.
+1. The server asks yt-dlp for the song's address. yt-dlp is loaded once, when the app opens, so this takes about a second.
+2. The app gets a short-lived signed ticket for that song and plays from the server, which passes the audio on in small pieces. Nothing is downloaded in full first.
+3. If YouTube refuses the address, the server gets a new one and continues from the same byte.
+4. Once the song is safely buffered, the next songs are prepared, so skipping is almost instant.
+5. Finished songs stay in a size-limited cache. The oldest are deleted first.
+
+The Android app works the same way, but does all of this on the phone.
+
+## Move from Spotify
+
+Open it during setup, or later from Account.
+
+- **Connect Spotify** opens [exportify.app](https://exportify.app) in a separate window. You log in on Spotify's own page, and HarmonyStream presses Export All for you. The window's data is deleted afterwards.
+- **Use a file** if you prefer: an Exportify ZIP or CSV, Spotify's own data download, or any CSV with song titles and artists.
+
+Then choose the playlists you want. The import continues if you close and reopen the app, and lists songs it couldn't find.
+
+Exportify is a third-party service, not connected to HarmonyStream or Spotify. You give it permission to read your playlists and Liked Songs, and can remove that in your Spotify account settings. HarmonyStream never reads or stores your Spotify password.
 
 ## Crossfade
 
-Songs don't stop and start abruptly. When a track is about to end, or you skip to the next one, HarmonyStream fades the volume out on the current song and fades the next one in, so the music keeps flowing.
+Songs don't stop and start abruptly. When a track is about to end, HarmonyStream fades the volume out on the current song and fades the next one in, so the music keeps flowing. Skipping cuts straight to the next song.
 
 <img width="607" height="331" alt="image" src="https://github.com/user-attachments/assets/ab4b729e-02dd-4191-be87-478937973bce" />
 
-- **Adjustable:** the fade length is a setting. <!-- CHECK: range in seconds, the default, and whether "off" is possible, plus the page it's on (Account?) -->
-- **Next song first:** the server starts fetching the next song ahead of time, so it's ready when the fade begins.
+- **Adjustable:** set the fade from 0 (off, the default) to 12 seconds under Account > Playback.
+- **Next song first:** the next song is prepared ahead of time, so it's ready when the fade begins.
 - **Transition banner:** while the songs change, a small banner shows the title of the song that's coming up.
 - **Works in the background:** the fade runs on a timer rather than on screen redraws, so it keeps going when the window is minimised or in another tab.
 
@@ -159,26 +207,26 @@ Songs don't stop and start abruptly. When a track is about to end, or you skip t
 |---|---|
 | Web app | React, TypeScript, Vite, React Router, Zustand |
 | Server | Fastify, TypeScript, SQLite (better-sqlite3), yt-dlp |
-| Accounts and library | Supabase (email sign-in, playlists, likes, history) |
-| Desktop | Electron, electron-builder (Windows installer) |
-| Android (in progress) | Capacitor project in `web/android` |
+| Accounts and library | Supabase (email sign-in, playlists, likes, history, interests) |
+| Desktop | Electron, electron-builder, bundled Python and yt-dlp |
+| Android | Kotlin, Jetpack Compose, Media3, Chaquopy (Python and yt-dlp in the app) |
 
 ## Project structure
 
 ```
 web/       React web app (src/, themes, player, pages)
-server/    Fastify music engine (routes, yt-dlp wrapper, audio cache)
-desktop/   Electron wrapper and installer config
-docs/      Screenshots
+server/    Fastify music engine (routes, yt-dlp worker, streaming, updates)
+desktop/   Electron app and installer build
+mobile/    Native Android app, with its own README
 ```
 
 ## Getting started
 
 ### What you need
 
-- Node.js (current LTS)
-- [yt-dlp](https://github.com/yt-dlp/yt-dlp) available on your PATH
-- A free [Supabase](https://supabase.com) project <!-- CHECK: exact setup steps and table names -->
+- Node.js 22 or newer
+- Python 3.11 or newer with yt-dlp: `pip install "yt-dlp[default]"`
+- A free [Supabase](https://supabase.com) project with the tables `tracks`, `playlists`, `playlist_tracks`, `likes` and `history`. The columns are listed in [mobile/README.md](mobile/README.md). For sign-up codes, the "Confirm signup" email template must contain `{{ .Token }}`.
 
 ### Run it in development
 
@@ -190,21 +238,32 @@ docs/      Screenshots
    npm run dev
    ```
    The server listens on port 4000.
-2. Start the web app in another terminal:
+2. Create `web/.env` with your project's URL and public anon key. Never use a secret or service_role key here.
+   ```
+   VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   VITE_SUPABASE_ANON_KEY=your-anon-key
+   ```
+3. Start the web app in another terminal:
    ```
    cd web
    npm install
    npm run dev
    ```
-   Create `web/.env` with your Supabase URL and anon key first. <!-- CHECK: exact variable names -->
-3. Open the address Vite prints, usually http://localhost:5173.
+4. Open the address Vite prints, usually http://localhost:5173.
+
+Run the tests with `npm test` in `server` and in `web`.
 
 ### Build the Windows installer
 
-1. Build the web app: `cd web`, then `npm run build`.
-2. Put `yt-dlp.exe` and `node.exe` in `desktop/bin`.
-3. Build: `cd desktop`, then `npx electron-builder --win`.
-4. The installer is created in `desktop/dist`.
+1. Run `npm install` in `server`, `web` and `desktop`.
+2. In `desktop`, run `npm run dist`. It builds the server and web app, downloads Python and yt-dlp, checks their checksums, and makes the installer.
+3. The installer is created in `desktop/dist`.
+
+To try the app without an installer, run `npm run prepare:app` and then `npm start`.
+
+### Build the Android app
+
+See [mobile/README.md](mobile/README.md). In short: copy `mobile/.env.example` to `mobile/.env`, add the same Supabase URL and key, and run `gradlew.bat assembleRelease` in `mobile`.
 
 ## Configuration
 
@@ -217,13 +276,15 @@ Server settings, set as environment variables:
 | `AUDIO_CACHE_MB` | Cache size limit; the oldest songs are deleted above it | `1024` |
 | `DATABASE_PATH` | SQLite database file | `./data/harmonystream.db` |
 | `JWT_SECRET` | Signs stream tickets. Required in production | dev placeholder |
-| `CORS_ORIGIN` | Allowed web origin | `http://localhost:5173` |
+| `CORS_ORIGIN` | Allowed web origins, separated by commas | `http://localhost:5173,http://localhost` |
+| `RATE_LIMIT` | Requests per minute from one address | `600` |
+| `YTDLP_PYTHON` | The Python that has yt-dlp | `python` |
 | `YTDLP_COOKIES` | Optional path to a cookies file for yt-dlp | none |
-| `YTDLP_JS_RUNTIME` | JavaScript runtime yt-dlp uses | `node` |
+| `YTDLP_JS_PATH` | Node or Deno for YouTube's JavaScript challenges | the server's own Node |
 
 ## Troubleshooting
 
-**"Sign in to confirm you're not a bot".** YouTube sometimes blocks yt-dlp. Retrying, restarting the app, or updating yt-dlp usually fixes it. If it keeps happening, you can give yt-dlp a cookies file through `YTDLP_COOKIES`. Keep that file outside the project folder and never commit it, because it contains a login session.
+**"Sign in to confirm you're not a bot".** YouTube sometimes blocks yt-dlp. Retrying, restarting the app, or updating yt-dlp under Account > Music engine usually fixes it. If it keeps happening and you run the server yourself, you can give yt-dlp a cookies file through `YTDLP_COOKIES`. Keep that file outside the project folder and never commit it, because it contains a login session.
 
 **macOS says the app can't be opened or is damaged.** The app isn't signed with a paid Apple account. Use System Settings > Privacy & Security > Open Anyway. If it says "damaged", run `xattr -cr /Applications/HarmonyStream.app` in Terminal.
 

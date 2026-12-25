@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { fmtTime, Track } from "../api";
 import { useLibrary } from "../store/library";
 import { usePlayer } from "../store/player";
-import { warm } from "../prefetch";
+import { lookUp } from "../prefetch";
 import { DownloadButton } from "./DownloadButton";
 import { Heart, HeartFill, Pause, Play, Plus, Trash } from "./icons";
 
@@ -76,7 +76,7 @@ export function TrackList({ tracks, onRemove, empty, radio }: { tracks: Track[];
         const active = current?.videoId === t.videoId;
         const isLiked = liked.has(t.videoId);
         return (
-          <li key={t.videoId} className={`track ${active ? "active" : ""}`} onDoubleClick={() => play(i)} onPointerEnter={() => { window.clearTimeout(hoverTimer); hoverTimer = window.setTimeout(() => warm(t.videoId), 250); }} onPointerLeave={() => window.clearTimeout(hoverTimer)}>
+          <li key={t.videoId} className={`track ${active ? "active" : ""}`} onDoubleClick={() => play(i)} onPointerEnter={() => { window.clearTimeout(hoverTimer); hoverTimer = window.setTimeout(() => lookUp(t.videoId), 150); }} onPointerLeave={() => window.clearTimeout(hoverTimer)}>
             <button
               className="track-play"
               aria-label={active && playing ? `Pause ${t.title}` : `Play ${t.title}`}

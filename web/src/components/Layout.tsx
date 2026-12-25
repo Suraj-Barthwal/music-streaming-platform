@@ -6,9 +6,10 @@ import { Heart, Home, Library, Logo, Plus, Search } from "./icons";
 import { AccountMenu } from "./AccountMenu";
 import { DownloadIcon } from "./offline-icons";
 import { PlayerBar } from "./PlayerBar";
+import { Toasts } from "./Toasts";
 
 export function Layout() {
-  const { playlists, load, createPlaylist, toasts } = useLibrary();
+  const { playlists, load, createPlaylist } = useLibrary();
   const navigate = useNavigate();
   const loc = useLocation();
   const [q, setQ] = useState(new URLSearchParams(loc.search).get("q") ?? "");
@@ -28,6 +29,14 @@ export function Layout() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // On the search page, results follow the typing.
+  useEffect(() => {
+    const text = q.trim();
+    if (loc.pathname !== "/search" || text.length < 2 || text === new URLSearchParams(loc.search).get("q")) return;
+    const timer = window.setTimeout(() => navigate(`/search?q=${encodeURIComponent(text)}`, { replace: true }), 450);
+    return () => window.clearTimeout(timer);
+  }, [q]); // only typing starts a search, not coming back to the page
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -87,7 +96,7 @@ export function Layout() {
         <NavLink to="/offline"><DownloadIcon /> Offline</NavLink>
       </nav>
 
-      <div className="toasts" role="status" aria-live="polite">{toasts.map((t) => <div key={t.id} className="toast">{t.text}</div>)}</div>
+      <Toasts />
     </div>
   );
 }

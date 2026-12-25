@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'" />
+    <title>Move from Spotify</title>
+    <link rel="stylesheet" href="bar.css" />
+  </head>
+  <body>
+    <div id="address" role="group" aria-label="Web address">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+      <span><b id="host"></b><span id="path"></span></span>
+    </div>
+    <p id="hint" role="status"></p>
+    <i id="progress" hidden></i>
+    <div id="receiving" hidden><i></i>Receiving your playlists…</div>
+    <script src="bar.js"></script>
+  </body>
+</html>

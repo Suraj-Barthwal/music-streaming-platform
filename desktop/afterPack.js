@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const os = require("node:os");
 
 // Copies the server's node_modules into the app, leaving out files that are never used at runtime.
 const SKIP_DIRS = new Set(["docs", "test", "tests", "__tests__", "example", "examples", "benchmark", "benchmarks", ".github"]);
@@ -32,4 +33,15 @@ exports.default = async function (context) {
     },
   });
   console.log("  - copied server node_modules into the app (left out " + skipped + " unused items)");
+  checkPrivate(path.join(context.appOutDir, "resources"));
 };
+
+// Compilers like to write the folder names of the computer they run on, and with them its owner's name, into files.
+// Runs on the finished app, before the installer is made from it.
+function checkPrivate(dir) {
+  const me = os.homedir();
+  const forms = [me, me.replaceAll("\\", "/"), me.replaceAll("\\", "\\\\")];
+  const found = fs.readdirSync(dir, { withFileTypes: true, recursive: true }).filter((f) => f.isFile()).map((f) => path.join(f.parentPath, f.name))
+    .filter((f) => { const b = fs.readFileSync(f); return /^\.env/i.test(path.basename(f)) || forms.some((x) => b.includes(x)); });
+  if (found.length) throw new Error("These files name this computer's user or hold settings, and must not be in the app:\n" + found.slice(0, 20).join("\n"));
+}

@@ -2,7 +2,8 @@ import { FormEvent, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Logo } from "../components/icons";
 import { supabase } from "../lib/supabase";
-import { useAuth } from "../store/auth";
+import { newAccount } from "../lib/account";
+import { authMessage, useAuth } from "../store/auth";
 
 type Mode = "login" | "register" | "verify" | "forgot" | "reset";
 
@@ -37,7 +38,7 @@ export function AuthForm({ variant = "page", initialMode = "login" }: { variant?
   const resend = async () => {
     setError(null);
     const { error } = await supabase.auth.resend({ type: "signup", email: form.email });
-    if (error) setError(error.message);
+    if (error) setError(authMessage(error));
     else setInfo("A new code is on its way.");
   };
 
@@ -62,7 +63,7 @@ export function AuthForm({ variant = "page", initialMode = "login" }: { variant?
         const { data, error } = await supabase.auth.signUp({
           email: form.email,
           password: form.password,
-          options: { data: { username: form.username.trim() } },
+          options: { data: newAccount(form.username.trim()) },
         });
         if (error) throw error;
         if (data.user && data.user.identities?.length === 0) throw new Error("This email is already registered. Try logging in.");
@@ -85,7 +86,7 @@ export function AuthForm({ variant = "page", initialMode = "login" }: { variant?
         if (e2) throw e2;
       }
     } catch (err) {
-      setError((err as Error).message);
+      setError(authMessage(err));
     } finally {
       setBusy(false);
     }

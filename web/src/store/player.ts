@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { api, BASE, Track } from "../api";
-import { warm } from "../prefetch";
+import { buffered } from "../prefetch";
+import { useEngine } from "./engine";
 import { getOfflineBlob } from "./offline";
 import { canFade, useSettings } from "./settings";
 
@@ -48,15 +49,20 @@ decks.forEach((d) => { d.preload = "auto"; d.volume = 0.8; });
 let audio = decks[0];
 const other = (d: HTMLAudioElement) => (d === decks[0] ? decks[1] : decks[0]);
 
+const SAFE_SECONDS = 15;
+
 let loadToken = 0;
 let planned: number | null = null; // queue index that plays next (fixed ahead of time so prefetch and shuffle agree)
 let xfStarted = false;
 let pendingFade = 0;
-let warmedToken = 0;
+let readyFor = ""; // the song and the ones after it that the server has been told about
 let transitionId = 0;
 let radioMode = false; // the queue grows with related songs as it runs low
 let extending = false;
 let clickAt = 0; // when the current song was requested, for the [play] timing line
+let retriedAt = 0;
+let stallTimer = 0;
+let retriedToken = 0; // loadToken value we already retried, so each song is retried only once
 
 const objUrls = new Map<HTMLAudioElement, string>();
 function setSrc(d: HTMLAudioElement, src: string, isObj: boolean) {
@@ -205,14 +211,67 @@ export const usePlayer = create<PlayerState>((set, get) => {
     }
   }
 
+  /** The stream link can expire (long pause) or the connection can drop. Get a fresh link once and carry on from the same second. */
+  async function recover(d: HTMLAudioElement, resume = true): Promise<boolean> {
+    const track = get().current;
+    if (!track || (retriedToken === loadToken && performance.now() - retriedAt < 15000)) return false;
+    retriedToken = loadToken; retriedAt = performance.now();
+    const token = loadToken;
+    const at = Math.max(d.currentTime, get().progress);
+    set({ loading: true, error: null });
+    try {
+      let src: string;
+      let isObj = false;
+      const local = await getOfflineBlob(track.videoId);
+      if (token !== loadToken) return true;
+      if (local) {
+        src = URL.createObjectURL(local);
+        isObj = true;
+      } else {
+        const { url } = await api<{ url: string }>(`/stream/${track.videoId}/ticket`, { method: "POST" });
+        if (token !== loadToken) return true;
+        src = `${BASE}${url}`;
+      }
+      setSrc(d, src, isObj);
+      if (at > 1) d.addEventListener("loadedmetadata", () => { d.currentTime = at; }, { once: true });
+      if (resume) await d.play(); else set({ loading: false });
+      return true;
+    } catch (e) {
+      return token !== loadToken || (e as Error).name === "AbortError";
+    }
+  }
+
+  /** If the browser sits waiting (for example the old link was refused during a seek), try a fresh link after 6 seconds. */
+  function armStall(d: HTMLAudioElement) {
+    window.clearTimeout(stallTimer);
+    stallTimer = window.setTimeout(() => {
+      if (d !== audio || !d.src || !(d.seeking || get().loading)) return;
+      if (retriedToken === loadToken && performance.now() - retriedAt < 15000) return;
+      void recover(d, !d.paused).then((ok) => {
+        if (!ok && d === audio) set({ loading: false, playing: false, error: "Playback failed. Try another track." });
+      });
+    }, 6000);
+  }
+
+  /** Once enough of this song is safely here, the server may finish it and get the next two ready. Not before: they would compete. */
+  function prepareNext(d: HTMLAudioElement) {
+    const { queue, current, shuffle, repeat } = get();
+    if (d !== audio || !current || d.paused || !d.duration) return;
+    let ahead = 0;
+    for (let i = 0; i < d.buffered.length; i++) if (d.buffered.start(i) <= d.currentTime + 0.5) ahead = Math.max(ahead, d.buffered.end(i) - d.currentTime);
+    if (ahead < SAFE_SECONDS && d.currentTime + ahead < d.duration - 1) return;
+    const after = planned === null || shuffle ? null : planned + 1 < queue.length ? planned + 1 : repeat === "all" ? 0 : null;
+    const next = [planned, after].flatMap((i) => (i !== null && queue[i] ? [queue[i].videoId] : [])).filter((id) => id !== current.videoId);
+    const key = [loadToken, ...next].join();
+    if (key === readyFor) return;
+    readyFor = key;
+    buffered(current.videoId, next);
+  }
+
   function tick(d: HTMLAudioElement) {
     if (!d.duration || !Number.isFinite(d.duration)) return;
-    const { queue, repeat } = get();
-    // Prefetch: once this song is under way, have the server cache the next one.
-    if (d.currentTime > 3 && warmedToken !== loadToken && planned !== null && queue[planned]) {
-      warmedToken = loadToken;
-      warm(queue[planned].videoId);
-    }
+    const { repeat } = get();
+    prepareNext(d);
     const xf = canFade ? useSettings.getState().crossfade : 0;
     const left = d.duration - d.currentTime;
     if (xf > 0 && !xfStarted && repeat !== "one" && planned !== null && !d.paused && left <= xf && left >= 1.2) {
@@ -226,13 +285,19 @@ export const usePlayer = create<PlayerState>((set, get) => {
     d.addEventListener("playing", () => {
       if (d !== audio) return;
       if (clickAt) {
-        console.info(`[play] first sound ${Math.round(performance.now() - clickAt)} ms after the request`);
+        const ms = Math.round(performance.now() - clickAt);
+        console.info(`[play] first sound ${ms} ms after the request`);
+        useEngine.setState({ lastStart: ms });
         clickAt = 0;
       }
-      set({ playing: true, loading: false });
+      window.clearTimeout(stallTimer); set({ playing: true, loading: false });
     });
     d.addEventListener("pause", () => d === audio && set({ playing: false }));
-    d.addEventListener("waiting", () => d === audio && set({ loading: true }));
+    d.addEventListener("waiting", () => { if (d === audio) { set({ loading: true }); armStall(d); } });
+    d.addEventListener("seeking", () => { if (d === audio) armStall(d); });
+    d.addEventListener("seeked", () => window.clearTimeout(stallTimer));
+    d.addEventListener("canplay", () => window.clearTimeout(stallTimer));
+    d.addEventListener("progress", () => prepareNext(d));
     d.addEventListener("timeupdate", () => {
       if (d !== audio) return;
       set({ progress: d.currentTime });
@@ -241,7 +306,10 @@ export const usePlayer = create<PlayerState>((set, get) => {
     d.addEventListener("durationchange", () => d === audio && Number.isFinite(d.duration) && set({ duration: d.duration }));
     d.addEventListener("ended", () => d === audio && get().next(true));
     d.addEventListener("error", () => {
-      if (d === audio && d.src) set({ loading: false, playing: false, error: "Playback failed. Try another track." });
+      if (d !== audio || !d.src) return;
+      void recover(d).then((ok) => {
+        if (!ok && d === audio) set({ loading: false, playing: false, error: "Playback failed. Try another track." });
+      });
     });
   });
 

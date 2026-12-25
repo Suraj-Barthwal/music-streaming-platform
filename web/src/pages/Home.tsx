@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { api, fmtTime, Shelf, Track } from "../api";
+import { fmtTime, Track } from "../api";
 import { Heart, Logo, Play } from "../components/icons";
-import { interestShelves } from "../lib/interests";
 import { useAuth } from "../store/auth";
+import { useHome } from "../store/home";
 import { useLibrary } from "../store/library";
 import { usePlayer } from "../store/player";
+import { ImportCard } from "./Spotify";
 
 function greeting() {
   const h = new Date().getHours();
@@ -64,92 +65,28 @@ function QuickAccess() {
   );
 }
 
-type Seed = { id: string; title: string; why: "liked" | "played" };
+const Skeleton = () => (
+  <section aria-busy="true">
+    <div className="sk-title" />
+    <div className="row">{Array.from({ length: 6 }, (_, i) => <div key={i} className="card sk" />)}</div>
+  </section>
+);
 
 export function HomePage() {
-  const interestKey = useAuth((s) => (s.user?.interests ?? []).join("|"));
-  const [shelves, setShelves] = useState<Shelf[] | null>(null);
-  const [recent, setRecent] = useState<Track[]>([]);
-  const [feed, setFeed] = useState<Shelf[] | null>(null);
-  const [forYou, setForYou] = useState<Shelf[]>([]);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    const picked = interestKey ? interestKey.split("|") : [];
-    const browse = () =>
-      api<{ shelves: Shelf[] }>("/browse")
-        .then((r) => { if (!cancelled) setShelves(r.shelves); })
-        .catch(() => { if (!cancelled) setError(true); });
-
-    (async () => {
-      const list = (path: string) => api<{ tracks: Track[] }>(path).then((r) => r.tracks).catch(() => [] as Track[]);
-      const [likes, played] = await Promise.all([list("/library/likes"), list("/library/history?limit=12")]);
-      if (cancelled) return;
-      setRecent(played);
-
-      // Starting songs for "Made for you": your latest likes and plays.
-      const seeds: Seed[] = [];
-      const used = new Set<string>();
-      const add = (t: Track, why: Seed["why"]) => {
-        if (!used.has(t.videoId)) {
-          used.add(t.videoId);
-          seeds.push({ id: t.videoId, title: t.title, why });
-        }
-      };
-      likes.slice(0, 3).forEach((t) => add(t, "liked"));
-      played.slice(0, 3).forEach((t) => add(t, "played"));
-      const exclude = Array.from(new Set([...likes, ...played].map((t) => t.videoId))).slice(0, 800);
-
-      if (seeds.length) {
-        api<{ shelves: Shelf[] }>("/feed", { method: "POST", body: { seeds, exclude } })
-          .then((r) => { if (!cancelled) setFeed(r.shelves); })
-          .catch(() => { if (!cancelled) setFeed([]); });
-      } else {
-        setFeed([]);
-      }
-
-      // Interest shelves. The more you listen, the fewer of these and the more "Made for you".
-      if (!picked.length) {
-        void browse();
-        return;
-      }
-      const mine = await interestShelves(picked, seeds.length >= 3 ? 2 : 4, new Set(exclude));
-      if (cancelled) return;
-      setForYou(mine);
-      if (mine.length) setShelves([]);
-      else void browse();
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [interestKey]);
-
-  const nothing = !error && shelves !== null && !shelves.length && !feed?.length && !forYou.length;
+  const id = useAuth((s) => s.user?.id);
+  const interests = useAuth((s) => s.user?.interests);
+  const { recent, feed, browse, done, load } = useHome();
+  useEffect(() => { if (id && interests) void load(id, interests); }, [id, interests, load]);
 
   return (
     <>
       <h1 className="page-title">{greeting()}</h1>
+      <ImportCard />
       <QuickAccess />
       {recent.length > 0 && <Row title="Jump back in" tracks={recent} />}
-      {feed === null && (
-        <section aria-busy="true">
-          <div className="sk-title" />
-          <div className="row">{Array.from({ length: 6 }, (_, i) => <div key={i} className="card sk" />)}</div>
-        </section>
-      )}
-      {feed?.map((s) => <Row key={s.id} title={s.title} tracks={s.tracks} />)}
-      {forYou.map((s) => <Row key={s.id} title={s.title} tracks={s.tracks} />)}
-      {error && <p className="empty">Couldn't load recommendations. Search for a song to get started.</p>}
-      {shelves === null && !error && feed !== null && (
-        <section aria-busy="true">
-          <div className="sk-title" />
-          <div className="row">{Array.from({ length: 6 }, (_, i) => <div key={i} className="card sk" />)}</div>
-        </section>
-      )}
-      {shelves?.map((s) => <Row key={s.id} title={s.title} tracks={s.tracks} />)}
-      {nothing && <p className="empty">Nothing to recommend yet. Search for a song to get started.</p>}
+      {[...feed, ...browse].map((s) => <Row key={s.id} title={s.title} tracks={s.tracks} />)}
+      {!done && !browse.length && <><Skeleton /><Skeleton /></>}
+      {done && !browse.length && !feed.length && <p className="empty">Couldn't load recommendations. Search for a song to get started.</p>}
     </>
   );
 }

@@ -22,7 +22,11 @@ const open = () =>
 const req = <T,>(r: IDBRequest<T>) => new Promise<T>((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const done = (t: IDBTransaction) => new Promise<void>((res, rej) => { t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error); });
 
+/** Set once the list of downloads has been read. From then on, a song that is not in it costs no time to rule out. */
+let listed = false;
+
 export async function getOfflineBlob(id: string): Promise<Blob | undefined> {
+  if (listed && !useOffline.getState().ids.has(id)) return undefined;
   try {
     return await req((await open()).transaction("audio").objectStore("audio").get(id));
   } catch {
@@ -53,6 +57,7 @@ export const useOffline = create<OfflineState>((set, get) => ({
       const items = (await req((await open()).transaction("meta").objectStore("meta").getAll())) as OfflineItem[];
       items.sort((a, b) => b.savedAt - a.savedAt);
       set({ items, ids: new Set(items.map((i) => i.track.videoId)) });
+      listed = true;
     } catch { /* storage unavailable (private mode): offline features stay empty */ }
   },
 
@@ -61,7 +66,7 @@ export const useOffline = create<OfflineState>((set, get) => ({
     if (get().ids.has(id) || id in get().progress) return true;
     set((s) => ({ progress: { ...s.progress, [id]: 0 } }));
     try {
-      const { url } = await api<{ url: string }>(`/stream/${id}/ticket`, { method: "POST" });
+      const { url } = await api<{ url: string }>(`/stream/${id}/ticket`, { method: "POST", body: { download: true } });
       const res = await fetch(`${BASE}${url}`);
       if (!res.ok || !res.body) throw new Error("download failed");
       const total = Number(res.headers.get("content-length")) || 0;
@@ -75,6 +80,7 @@ export const useOffline = create<OfflineState>((set, get) => ({
         got += value.length;
         if (total) set((s) => ({ progress: { ...s.progress, [id]: got / total } }));
       }
+      if (total && got !== total) throw new Error("download was cut short");
       const blob = new Blob(chunks as BlobPart[], { type: res.headers.get("content-type") ?? "audio/mp4" });
       const item: OfflineItem = { track: t, size: blob.size, savedAt: Date.now() };
       const tx = (await open()).transaction(["meta", "audio"], "readwrite");

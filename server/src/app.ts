@@ -50,7 +50,7 @@ export async function buildApp(deps: { db: DB; source: MusicSource; logger?: boo
     },
   });
   await app.register(cors, { origin: config.corsOrigin.split(","), methods: ["GET", "POST", "PUT", "PATCH", "DELETE"] });
-  await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
+  await app.register(rateLimit, { max: config.rateLimit, timeWindow: "1 minute" });
   await app.register(jwt, { secret: config.jwtSecret });
 
   // The engine has no user accounts any more (they live in Supabase). When ENGINE_TOKEN is set, callers must send it.
